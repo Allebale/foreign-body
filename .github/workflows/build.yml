@@ -1,6 +1,6 @@
 # Builds Foreign Body for every platform the game runs on, and makes a zip: foreign-body/ with a
 # library for each platform, which players unzip into the game's mods/ folder. A release is made
-# (with the level, foreign-body.smsworld) on a tag (v1.0.0, ...), or on main when mod/mod.ini's version has no release yet: raise the
+# (with the level, levels/foreign-body.smsworld) on a tag (v1.0.0, ...), or on main when mod/mod.ini's version has no release yet: raise the
 # version to release.
 name: build
 
@@ -92,9 +92,8 @@ jobs:
           fi
           test "$(ls "out/$id/bin" | wc -l)" -eq 7
           zip="$id-$version.zip"
+          mkdir -p "out/$id/levels" && cp levels/*.smsworld "out/$id/levels/"   # the level it brings
           (cd out && zip -r -X "../$zip" "$id")
-          zip -X "$zip" foreign-body.smsworld   # the level, beside the mod's folder
-          unzip -l "$zip" | grep -q " foreign-body.smsworld$"
           echo "zip=$zip" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
@@ -137,4 +136,4 @@ jobs:
           fi
           # .github/prerelease there: a pre-release (never the latest, so the launcher keeps the last full one)
           pre=(); [[ -f .github/prerelease ]] && pre=(--prerelease --latest=false)
-          gh release create "$tag" zip/*.zip foreign-body.smsworld --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Foreign Body $tag" --notes-file notes.md "${pre[@]}"
+          gh release create "$tag" zip/*.zip levels/*.smsworld --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Foreign Body $tag" --notes-file notes.md "${pre[@]}"
