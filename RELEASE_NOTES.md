@@ -1,3 +1,7 @@
+## Foreign Body 0.1.3
+
+- Fixed the game crashing as Mario took his 100th coin.
+
 ## Foreign Body 0.1.2
 
 - The level is in the mod's `levels` folder in the zip: `foreign-body/levels/foreign-body.smsworld`. The mod and the level are the same as in 0.1.0.

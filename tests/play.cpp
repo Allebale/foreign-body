@@ -126,6 +126,10 @@ static V L(float x, float y, float z) { return v(x, y - 4500, z - 13000); } // t
 static void go(float x, float y, float z) { const V a = L(x, y, z); to(a.x, a.z, a.y); mario_.on_ground = 1; }
 static void again() { fire(SMS_EV_PLAYER_DEATH, 0, 0); fire(SMS_EV_STAGE_LOADED, 0, 0); go(0, 700, -2980); step(0.1f, false, 0); fire(SMS_EV_STAGE_START, 0, 0); step(0.2f, false, 0); }
 static float fightOut(int f, float dps, float most) { float t = 0; while (mod->fight == f && t < most) step(1, true, dps), t += 1; if (mod->fight >= 0) who(mod->fight); assert(mod->fight < 0); return t; }
+// the game's coins: each counted, then its 100-coin Shine brought out (a crash in a level without one), then the mods told
+static int coins_; static int g_coins() { return coins_; } static void g_flag(uint32_t id, int32_t n) { if (id == 0x40002) coins_ = n; }
+static bool takeCoin(int worth) { coins_ += worth; const bool crash = coins_ >= 100 && coins_ - worth < 100; SmsEvItem e; memset(&e, 0, sizeof e); fire(SMS_EV_ITEM_COLLECTED, &e, sizeof e); return crash; }
+static void coinTest() { for (int worth = 1; worth <= 10; worth++) { coins_ = 0; takeCoin(0); int after = 0; for (int i = 0; i < 260; i++) { assert(!takeCoin(worth)); if (coins_ >= 100) after++; } assert(after > 100); } coins_ = 0; takeCoin(0); coins_ = 70; takeCoin(1); assert(coins_ == 71); coins_ = 0; puts("the 100th coin: ok"); }
 int main(int argc, char** argv)
 {
 	setbuf(stdout, 0); assert(argc > 2); loadGround(argv[1]); outDir = argv[2];
@@ -133,7 +137,7 @@ int main(int argc, char** argv)
 	static uint64_t mem[12][512]; struct { SmsApi a; const void* more[4]; } api; memset(&api, 0, sizeof api); api.a.size = sizeof api;
 	SmsCoreApi* c = (SmsCoreApi*)mem[0]; SmsGameApi* g = (SmsGameApi*)mem[1]; SmsPlayerApi* p = (SmsPlayerApi*)mem[2]; SmsModelApi* m = (SmsModelApi*)mem[3]; SmsConfigApi* cf = (SmsConfigApi*)mem[4]; SmsWaterApi* w = (SmsWaterApi*)mem[5]; SmsAudioApi* au = (SmsAudioApi*)mem[6]; SmsDrawApi* d = (SmsDrawApi*)mem[7]; SmsBodiesApi* b = (SmsBodiesApi*)mem[8];
 	c->size = sizeof *c, g->size = sizeof *g, p->size = sizeof *p, m->size = sizeof *m, cf->size = sizeof *cf, w->size = sizeof *w, au->size = sizeof *au, d->size = sizeof *d, b->size = sizeof *b, b->magic = SMS_BODIES_MAGIC;
-	c->log = c_log, c->time = c_time, c->subscribe = c_sub, c->event_id = c_event, c->emit = c_emit, c->mod_dir = c_dir; g->ground = g_ground, g->ray = g_ray, g->out_of_walls = g_walls, g->find_object = g_find, g->object_set_position = g_setpos;
+	c->log = c_log, c->time = c_time, c->subscribe = c_sub, c->event_id = c_event, c->emit = c_emit, c->mod_dir = c_dir; g->ground = g_ground, g->ray = g_ray, g->out_of_walls = g_walls, g->find_object = g_find, g->object_set_position = g_setpos; g->coins = g_coins, g->flag_set = g_flag;
 	p->get = p_get, p->set_position = p_pos, p->set_velocity = p_vel, p->set_yaw = p_yaw, p->set_forward_speed = p_f, p->set_health = p_health, p->set_water = p_water, p->hurt = p_hurt; m->destroy = m_destroy, m->create = m_create, m->draw = m_draw, m->texture_create = m_tex, m->draw_textured = m_drawt, m->texture_destroy = m_texgone; b->create = b_create, b->place = b_place, b->hide = b_hide, b->standing = b_standing;
 	cf->get_int = cf_int, cf->add_option = (decltype(cf->add_option))cf_add; au->play_sound_at = a_at, au->play_system_sound = a_sys, au->play_clip = a_clip, au->play_music = a_music; d->canvas = d_canvas, d->text = d_text, d->rect = d_rect, d->rect_gradient = d_grad;
 	api.a.core = c, api.a.game = g, api.a.player = p, api.a.models = m, api.a.config = cf, api.a.water = w, api.a.audio = au, api.a.draw = d; api.more[1] = b;
@@ -143,6 +147,7 @@ int main(int argc, char** argv)
 	fire(SMS_EV_STAGE_LOADED, 0, 0); step(2, false, 0); assert(!mod->here);
 	objs["Foreign Body"] = SmsVec3(); objs["Body Shine"] = SmsVec3();
 	go(0, 700, -2980); fire(SMS_EV_STAGE_LOADED, 0, 0); step(0.1f, false, 0); fire(SMS_EV_STAGE_START, 0, 0); step(1, false, 0); assert(mod->here && mod->haveMeshes && mod->enemies.size() > 60);
+	coinTest();
 	for (int i = 0; i < PARTS; i++) assert(mod->mesh[i][0][0] && mod->mesh[i][0][2]);
 	god = true; step(6, false, 0); shoot("start", L(0, 520, -3150), L(0, 150, 0));
 	// the tide: low and high, and its islets

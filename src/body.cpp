@@ -2097,6 +2097,16 @@ public:
 		for (int i = 0; i < DOORS; i++)
 			doorUp[i] = doorShut(i) ? 0.0f : 1.0f;
 	}
+	// The 100th coin: the game brings out the level's 100-coin Shine there, and crashes in a level with none (as this one).
+	// It does so only as the count goes from under 100 to 100 or more by a coin, so the last one before is counted for it.
+	int coinsSeen = 0;
+	void passHundred()
+	{
+		const int n = here ? game().coins() : 0, gain = n > coinsSeen && n - coinsSeen <= 10 ? n - coinsSeen : 1; // (more than one: the game's coin multiplier)
+		if (here && n < 100 && n + gain >= 100)
+			game().flag_set(0x40002, 100);
+		coinsSeen = n;
+	}
 	void tick()
 	{
 		now           = core().time();
@@ -2346,6 +2356,7 @@ public:
 		on(SMS_EV_STAGE_START, [this](SmsEvent&) { started = true; });
 		on(SMS_EV_PLAYER_DEATH, [this](SmsEvent&) { died = here; });
 		on(SMS_EV_TICK, [this](SmsEvent&) { tick(); });
+		on(SMS_EV_ITEM_COLLECTED, [this](SmsEvent&) { passHundred(); });
 		on<SmsEvDrawScene>(SMS_EV_DRAW_SCENE, [this](SmsEvDrawScene& e) { drawScene(e); });
 		on(SMS_EV_DRAW, [this](SmsEvent&) { drawHud(); });
 		return 0;
