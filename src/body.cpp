@@ -258,9 +258,10 @@ public:
 		if (!a || !a->near || !game().object_type || now < shotLook)
 			return;
 		shotLook = now + 0.5;
-		SmsObject o[24];
+		SmsObject o[256];
 		const SmsVec3 c = s3(mario);
-		for (int i = 0, n = a->near(&c, 2600, 0, o, 24); i < n; i++)
+		const int there = a->near(&c, 2600, 0, o, 256), n = there < 256 ? there : 256; // (how many there are: may be more than fit)
+		for (int i = 0; i < n; i++)
 			if (game().object_type(o[i]) & SMS_ACTOR_ENEMY) {
 				fighting();
 				return;

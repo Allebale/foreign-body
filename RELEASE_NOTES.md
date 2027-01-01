@@ -1,5 +1,6 @@
 ## Foreign Body 0.1.4
 
+- Fixed the game crashing when Mario shot with many things near him.
 - New recommended settings: the enemies' voices are louder with one more heard at once, and the music is a little lower. What you have changed yourself stays as it is.
 
 ## Foreign Body 0.1.3
