@@ -225,7 +225,7 @@ public:
 	}
 	void voicesTick()
 	{
-		voices.volume = option("voice_volume", 100) / 100.0f, voices.most = option("voice_most", 3);
+		voices.volume = option("voice_volume", 130) / 100.0f, voices.most = option("voice_most", 4);
 		for (size_t i = 0; i < enemies.size(); i++) {
 			Enemy& e = enemies[i];
 			if (e.dead || !e.awake || e.rise > 0)
@@ -245,7 +245,7 @@ public:
 			return;
 		}
 		const int want = fight == F_NOSE || (mother.state >= 1 && mother.state <= 3) ? BodyMusic::BOSS : fight >= 0 || refluxOn || now < fightTill ? BodyMusic::FIGHT : BodyMusic::WALK;
-		music.tick(want, option("music_volume", 70) / 100.0f * (want == BodyMusic::WALK ? 0.75f : 1.0f), dt);
+		music.tick(want, option("music_volume", 65) / 100.0f * (want == BodyMusic::WALK ? 0.75f : 1.0f), dt);
 		if (music.playing != BodyMusic::NONE && quietEvent) { // Brutal Mario's own music keeps still meanwhile
 			uint32_t q = 4;
 			core().emit(handle(), quietEvent, &q, sizeof q);
@@ -2319,11 +2319,11 @@ public:
 		number("reflux", "How fast the acid rises in the gullet (percent)", 100, 25, 200, 25);
 		number("acid_hurt", "How much health the acid takes", 2, 0, 8, 1);
 		number("bodies", "Enemies' bodies lie this many seconds (0 they burst at once)", 5, 0, 60, 1);
-		number("voice_volume", "Enemies' voices, volume (percent)", 100, 0, 200, 10);
-		number("voice_most", "Enemies' voices, the most heard at once", 3, 1, 12, 1);
+		number("voice_volume", "Enemies' voices, volume (percent)", 130, 0, 200, 10);
+		number("voice_most", "Enemies' voices, the most heard at once", 4, 1, 12, 1);
 		number("heartbeat", "The heartbeat, volume (percent)", 100, 0, 200, 10);
 		optionBool("music", "The body's own music", true);
-		number("music_volume", "The body's own music, volume (percent)", 70, 0, 200, 5);
+		number("music_volume", "The body's own music, volume (percent)", 65, 0, 200, 5);
 		for (int k = 0; k < 6 && !bodies; k++) { // api->bodies: after models, its place by its magic
 			const size_t off = offsetof(SmsApi, models) + (size_t)(k + 1) * sizeof(void*);
 			if (api().size < off + sizeof(void*))

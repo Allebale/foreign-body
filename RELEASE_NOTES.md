@@ -1,3 +1,7 @@
+## Foreign Body 0.1.4
+
+- New recommended settings: the enemies' voices are louder with one more heard at once, and the music is a little lower. What you have changed yourself stays as it is.
+
 ## Foreign Body 0.1.3
 
 - Fixed the game crashing as Mario took his 100th coin.
