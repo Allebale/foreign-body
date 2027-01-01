@@ -158,7 +158,7 @@ int main(int argc, char** argv)
 	{ while (mod->poolY[P_STOMACH] + 4500 > -100) step(0.1f, false, 0); go(1350, 300, -1500); step(0.3f, false, 0); assert(fabsf(mod->safe.x - 1350) < 5); const double b0 = mod->burntAt; float q = 0; while (mod->burntAt == b0 && q < 17) step(0.1f, false, 0), q += 0.1f; assert(mod->burntAt != b0); float y; const bool in = mod->inPool(mod->mario, &y) && mod->mario.y < y + 30; printf("islet under after %.0f s, then at height %.0f\n", q, mod->mario.y + 4500); assert(!in); step(2, false, 0); hurts = 0; step(17, false, 0); assert(!hurts || mod->mario.y + 4500 > 100); }
 	// the way on is shut till the first fight is won
 	assert(mod->doorUp[D_CARDIA] == 0 && !mod->kept.weapons); go(0, 700, 3300); step(6, false, 0);
-	go(0, 700, 0); step(0.3f, false, 0); assert(mod->kept.weapons == 1 && mod->fight == F_STOMACH && onlyMask == 4); step(3.0f, false, 0); shoot("stomachfight", L(-250, 420, -900), L(150, 180, 500)); closeUp(ANTIBODY, "antibody", 330);
+	go(0, 700, 0); step(0.3f, false, 0); assert(mod->kept.weapons == 1 && mod->fight == F_STOMACH && onlyMask == 0x204); step(3.0f, false, 0); shoot("stomachfight", L(-250, 420, -900), L(150, 180, 500)); closeUp(ANTIBODY, "antibody", 330);
 	// a life lost in it: the gun kept, and the fight there again
 	again(); assert(mod->kept.weapons == 1 && mod->fight < 0 && mod->doorUp[D_CARDIA] == 0); go(0, 700, 500); step(0.3f, false, 0); assert(mod->fight == F_STOMACH);
 	// bound by antibodies: slowed, and a jump shakes one off

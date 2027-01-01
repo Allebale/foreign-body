@@ -1,3 +1,7 @@
+## Foreign Body 0.1.5
+
+- Mario has the Chainsaw from the start of the level, in his hands, and still has it after losing a life. The other weapons are found as before.
+
 ## Foreign Body 0.1.4
 
 - Fixed the game crashing when Mario shot with many things near him.

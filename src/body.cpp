@@ -168,6 +168,7 @@ public:
 		bool reflux;
 	} kept;
 	bool died = false, place = false;
+	int sawWait = 0;
 	std::vector<double> itemBack;
 
 	std::vector<Enemy> enemies;
@@ -2131,7 +2132,7 @@ public:
 				loadMeshes();
 			if (!voices.api)
 				voices.load(&api(), handle()), music.api = &api(), music.mod = handle(), quietEvent = core().event_id("brutal-mario.quiet");
-			reset(!died);
+			reset(!died), sawWait = died ? 0 : 5;
 			info("Foreign Body: here (%s)", died ? "again, from the last place reached" : "from the start");
 			place = died && kept.check, died = false;
 			for (size_t i = 0; i < sizeof kRoam / sizeof kRoam[0]; i++) // those that wait about: none of what is behind him
@@ -2184,6 +2185,12 @@ public:
 			for (int i = 0; i < 4; i++)
 				if (kept.weapons & (1u << i))
 					o.mask |= kBits[i];
+			// the Chainsaw (9): always, from the start and after a lost life; told of a moment after the rest at the
+			// level's start, as just found, so FLUDD Weapons puts it in his hands
+			if (sawWait <= 0)
+				o.mask |= 1u << 9;
+			else if (started)
+				sawWait--;
 			core().emit(handle(), onlyEvent, &o, sizeof o);
 		}
 	}
