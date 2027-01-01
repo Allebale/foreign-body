@@ -93,6 +93,8 @@ jobs:
           test "$(ls "out/$id/bin" | wc -l)" -eq 7
           zip="$id-$version.zip"
           (cd out && zip -r -X "../$zip" "$id")
+          zip -X "$zip" foreign-body.smsworld   # the level, beside the mod's folder
+          unzip -l "$zip" | grep -q " foreign-body.smsworld$"
           echo "zip=$zip" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
